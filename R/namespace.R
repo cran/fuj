@@ -55,15 +55,18 @@ do_require_namespace <- function(package, version, operator) {
   }
 
   found <- package_version(package)
-  if (!switch(
-    operator,
-    `>`  = found >  version,
-    `>=` = found >= version,
-    `==` = found == version,
-    `<=` = found <= version,
-    `<`  = found <  version,
-    any = TRUE
-  )) {
+  if (
+    # fmt: skip
+    !switch(
+      operator,
+      `>`  = found >  version,
+      `>=` = found >= version,
+      `==` = found == version,
+      `<=` = found <= version,
+      `<`  = found <  version,
+      any = TRUE
+    )
+  ) {
     stop(cond_namespace_version(package, version, operator, found))
   }
 }
@@ -82,9 +85,9 @@ cond_namespace_version <- function(package, version, operator, found) {
     msg = sprintf(
       "Package version requirement not meet:\n%s: %s %s %s",
       package,
-      format(version),
+      format(found),
       operator,
-      format(found)
+      format(version)
     ),
     class = "namespace_version"
   )

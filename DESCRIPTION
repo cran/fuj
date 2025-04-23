@@ -1,10 +1,10 @@
 Package: fuj
 Type: Package
 Title: Functions and Utilities for Jordan
-Version: 0.2.1
+Version: 0.2.2
 Authors@R: 
     person(
-      given = "Jordan Mark", 
+      given = "Jordan Mark",
       family = "Barbone",
       email = "jmbarbone@gmail.com",
       role = c("aut", "cph", "cre"),
@@ -16,15 +16,15 @@ Description: Provides core functions and utilities for packages and other code
 License: MIT + file LICENSE
 Encoding: UTF-8
 Language: en-US
-RoxygenNote: 7.3.1
+RoxygenNote: 7.3.2
 Depends: R (>= 3.6)
 Suggests: spelling, testthat (>= 3.0.0)
 Config/testthat/edition: 3
 URL: https://jmbarbone.github.io/fuj/, https://github.com/jmbarbone/fuj
 BugReports: https://github.com/jmbarbone/fuj/issues
 NeedsCompilation: no
-Packaged: 2024-05-20 13:59:00 UTC; jordan
+Packaged: 2025-04-23 01:18:50 UTC; jordan
 Author: Jordan Mark Barbone [aut, cph, cre]
     (<https://orcid.org/0000-0001-9788-3628>)
 Repository: CRAN
-Date/Publication: 2024-05-20 14:20:03 UTC
+Date/Publication: 2025-04-23 04:50:02 UTC
