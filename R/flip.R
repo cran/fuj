@@ -1,3 +1,5 @@
+# TODO consider moving this to `mark`
+
 #' Flip
 #'
 #' Flip an object.
@@ -43,7 +45,7 @@ flip.matrix <- function(
   ...
 ) {
   switch(
-    match.arg(by),
+    match_arg(by, c("rows", "columns")),
     rows = {
       rows <- nrow(x)
       dims <- dimnames(x)
@@ -87,7 +89,8 @@ flip.data.frame <- function(
   ...
 ) {
   switch(
-    match.arg(by),
+    # partial for backwards compatibility, I guess
+    match_arg(by, c("rows", "columns"), partial = TRUE),
     rows = {
       rows <- nrow(x)
 

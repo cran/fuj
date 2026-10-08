@@ -13,7 +13,7 @@ collapse(..., sep = "")
     \code{\link[base]{NA_character_}}.}
 }
 \value{
-A \code{character} vector of concatenated values.  See \link[base:paste]{base::paste} for
+A \code{character} vector of concatenated values.  See \code{\link[base:paste]{base::paste()}} for
 more details.
 }
 \description{
@@ -22,5 +22,5 @@ Simple wrapper for concatenating strings
 \examples{
 collapse(1:10)
 collapse(list("a", b = 1:2))
-collapse(quick_dfl(a = 1:3, b = 4:6), sep = "-")
+collapse(quick_df(list(a = 1:3, b = 4:6)), sep = "-")
 }

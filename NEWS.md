@@ -1,3 +1,91 @@
+# fuj 0.3.0
+
+## Deprecations
+
+* `quick_dfl()` is now deprecated [#91](https://github.com/jmbarbone/fuj/issues/91)
+
+## Improvements and bug fixes
+
+* `match_ext` functions have minor improvements for direct aliases and documentation updates [#86](https://github.com/jmbarbone/fuj/issues/86)
+* `quick_df()` no longer allows `NULL` values in the input list [#81](https://github.com/jmbarbone/fuj/issues/81)
+* `quick_df()` is now a little faster [#91](https://github.com/jmbarbone/fuj/issues/91)
+* `list()` is now a little faster [#91](https://github.com/jmbarbone/fuj/issues/91)
+* `list0()`'s functionality to ignore empty inputs can be disabled if `options(fuj.list.active = FALSE)` before `{fuj}` is loaded [#91](https://github.com/jmbarbone/fuj/issues/91)
+
+## New functions and methods
+
+* `set_file_ext()` and `file_ext<-()` added for controlling file extensions [#89](https://github.com/jmbarbone/fuj/issues/89)
+* `+` and `/` methods added for `file_path` classes, allowing path creation (e.g., `fp("folder") / "subfolder" / "file" + "extension"`) [#89](https://github.com/jmbarbone/fuj/issues/89)
+* `hold()` and `toss()` are added for retaining and removing values in a vectors [#85](https://github.com/jmbarbone/fuj/issues/85)
+* `negate()` and `not()` added to negate functions [#84](https://github.com/jmbarbone/fuj/issues/84)
+* `encode()` and `fact()` added to encode values and create `factor`s [#87](https://github.com/jmbarbone/fuj/issues/87)
+* `np()` added for normalizing file paths [#100](https://github.com/jmbarbone/fuj/issues/100)
+* `fp()` no longer normalizes file paths [#100](https://github.com/jmbarbone/fuj/issues/100)
+* `match_arg()` added for and internally used [#102](https://github.com/jmbarbone/fuj/issues/102)
+* `delay()` added as a wrapper for passing an expression into `on.exit()` (similar to `withr::defer()`)
+* `require_namespace()` no longer loads the namespace being checked [#111](https://github.com/jmbarbone/fuj/issues/111)
+* **BREAKING** `require_namespace()` now requires `<package> <op> <version>` to be space delimited.
+Optionally, a `list()` can be used with the three components included (e.g., `require_namespace(list("fuj", ">=", "0.2.2"), list("base", "==", getRversion()))`
+
+## Changes in `conditions` 
+
+General improvements for `conditions` [#90](https://github.com/jmbarbone/fuj/issues/90)
+
+* `BREAKING` `new_condition(type)` now defaults to `"condition"` rather than `"error"`
+* `BREAKING` `new_condition()` with a package not uses `<package>::<class>` names, rather than `<package>:<class>` names
+* `new_condition()` transformations on `class` have been adjusted
+  * classes are no longer convert to `camelCase`; likewise, the base `fujCondition` class is now `fuj_condition`
+  * classes no longer _need_ their `type` specified (e.g., `my_error`, `my_warning`); the value of the `type` field is automatically appended to each element in `class` if it doesn't already exist.
+  This behavior can be controlled by using an `AsIs` class (e.g., class = `I("exactly_this_class")`)
+  * `class` can now be a `list` for more control (e.g., `class = list("value", I("exact value"))`)
+  * `new_condition(pkg)` is deprecated in favor of `new_condition(package)`
+  * `new_condition(msg)` is deprecated in favor of `new_condition(message)`; `message` is now the first argument
+  * `new_condition()` now only accepts `message`, `class`, and `type` as positional arguments with the include of `...`; all other arguments must be explicitly named 
+* default condition functions exported
+  * include `input_error()`, `class_error()`, `value_error()`, warning equivalents and more (see all with `?fuj::conditions`)
+  * `error_condition()`/`err()`, `warning_condition()`/`wrn()`, `message_condition()`/`msg()` exported for _simple_ conditions (e.g., `message(msg("this is a message"))` [#105]
+* internally, `{fuj}` now simplifies use of `new_condition()`
+  * many conditions within `{fuj}` have been simplified through the use of _generic_ condition classes (e.g., `input_error`, `type_error`, `class_error`)
+  * `verbose_message` will try to avoid printing a message when `options(fuj.verbose = FALSE)` is set
+
+## New `vap` family
+
+Includes new `vap` family functions; essentially familiar wrappers for _apply_ functions [#83](https://github.com/jmbarbone/fuj/issues/83)
+
+* `vaps` are vector apply functions, with certain presets to assist with common cases
+* all `vap` functions have type-stable variants:
+
+The below table shows inputs for `vap` functions and how they behave with the provided functions (`f`).
+Arguments to `f())` can use any name.
+
+  | `vap` function     | `f` args     |
+  |:-------------------|:-------------|
+  | `vap(x, f)`        | `f(x)`       |
+  | `vap2(x, y, f)`    | `f(x, y)`    |
+  | `vap3(x, y, z, f)` | `f(x, y, z)` |
+  | `vapi(x, f)`       | `f(x, i)`    |
+  | `vapp(p, f)`       | `f(...)`     |
+  
+_Note_: `vapi()` uses either the index or names of `x` as the second argument to `f`.
+
+
+Each `vap` function comes with the following type variants.
+If you are not concerned about type safety, use`vap_vec()`.
+  
+  | Function   | Output Type    | Conversion                  |
+  |:-----------|----------------|-----------------------------|
+  | `*_chr()`  | character      | `as.vector(_, "character")` |2
+  | `*_dbl()`  | double/numeric | `as.vector(_, "double")`    |
+  | `*_int()`  | integer        | `as.vector(_, "integer")`   |
+  | `*_lgl()`  | logical        | `as.vector(_, "logical")`   |
+  | `*_raw()`  | raw            | `as.vector(_, "raw")`       |
+  | `*_cpl()`  | complex        | `as.vector(_, "complex")`   |
+  | `*_date()` | Date           | `as.Date(as.vector(_, "double"), origin = "1970-01-01")` |
+  | `*_dttm()` | POSIXct        | `as.POSIXct(as.vector(_, "double"), origin = "1970-01-01", tz = "UTC")` |
+  
+_Note_: these variants do not perform _checks_ on output results, but rather coerce the output to the specified type.
+These do not function the same as `vapply()`, which is recommended for more aggressive type checking.
+  
 # fuj 0.2.2
 
 * `require_namespace()` now produces a more reasonable error when specifying a version [#63](https://github.com/jmbarbone/fuj/issues/63)

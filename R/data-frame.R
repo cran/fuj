@@ -1,11 +1,11 @@
 #' Quick DF
 #'
-#' This is a speedier implementation of `as.data.frame()` but does not provide
-#' the same sort of checks. It should be used with caution.
+#' This is a speedier implementation of [base::as.data.frame()] but does not
+#' provide the same sort of checks. It should be used with caution.
 #'
 #' @return A `data.frame`; if `x` is `NULL` a `data.frame` with `0` rows and `0`
-#'   columns is returned (similar to calling `data.frame()` but faster).
-#'   `empty_df()` returns a `data.frame` with `0` rows and `0` columns.
+#'   columns is returned (similar to calling [base::data.frame()] but faster).
+#'   [fuj::empty_df()] returns a `data.frame` with `0` rows and `0` columns.
 #'
 #' @examples
 #' # unnamed will use make.names()
@@ -31,7 +31,7 @@ quick_df <- function(x = NULL) {
   }
 
   if (!is.list(x)) {
-    stop(cond_quick_df_input())
+    stop(type_error(sprintf("`x` must be type 'list' not '%s'", typeof(x))))
   }
 
   n <- unique(lengths(x))
@@ -39,14 +39,15 @@ quick_df <- function(x = NULL) {
   switch(
     length(n) + 1L,
     .empty_df,
-    struct(
-      x = x,
-      class = "data.frame",
-      names = names(x) %||% seq_along(x),
-      row.names = c(NA_integer_, -n)
-    ),
-    stop(cond_quick_df_list())
-  )
+    {
+      x <- x[!vapply(x, is.null, NA)]
+      names(x) <- names(x) %||% seq_along(x)
+      class(x) <- "data.frame"
+      attr(x, "row.names") <- c(NA_integer_, -n)
+      x
+    }
+  ) %||%
+    stop(input_error("`x` must have equal length elements"))
 }
 
 #' @export
@@ -55,36 +56,53 @@ empty_df <- function() {
   .empty_df
 }
 
-# pre-build a `data.frame` with the `struct()` utility from fuj.  Is this
-# really necessary?  Only if we want the absolute best times for
-.empty_df <- NULL
-delayedAssign(
-  ".empty_df",
-  struct(list(), "data.frame", row.names = integer(), names = character())
-)
+# pre-build a `data.frame` with the `struct()` utility from fuj.  Is this really
+# necessary?  Only if we want the absolute best times for
+.empty_df <- list()
+class(.empty_df) <- "data.frame"
+attr(.empty_df, "row.names") <- integer()
+names(.empty_df) <- character()
 
 #' @export
 #' @rdname quick_df
-#' @param ... Columns as `tag = value` (passed to `list()`)
+#' @param ... Columns as `tag = value` (passed to [fuj::lst()])
 quick_dfl <- function(...) {
+  warning(deprecated_warning(
+    "quick_dfl(...) is deprecated in {fuj} 0.9.0 and will be removed in a",
+    " future version.  Please use quick_df(list(...)), dataframe(...) instead"
+  ))
   quick_df(lst(...))
 }
 
-#' Data frame
-#'
-#' Unsure if I want to export this
-#'
-#' @rdname quick_df
-#' @noRd
-dataframe <- quick_dfl
-
-
-# conditions --------------------------------------------------------------
-
-cond_quick_df_list <- function() {
-  new_condition("`x` does not have equal length", class = "quick_df_list")
+dataframe <- function(...) {
+  columns <- as.list(substitute(list(...))[-1L])
+  columns <- columns[names(columns) != ""]
+  columns <- lapply(columns, eval, envir = parent.frame(1L))
+  columns <- expand_lengths(columns)
+  quick_df(columns)
 }
 
-cond_quick_df_input <- function() {
-  new_condition("`x` is not a list", class = "quick_df_input")
+mutframe <- function(...) {
+  exprs <- as.list(substitute(list(...))[-1L])
+  nms <- names(exprs)
+  .x <- list()
+  for (i in which(nms != "")) {
+    .x[[nms[i]]] <- eval(exprs[[i]], .x, parent.frame())
+  }
+  .x <- expand_lengths(.x)
+  quick_df(.x)
+}
+
+expand_lengths <- function(x) {
+  # helper for dataframe() and mutframe(); quick_df() handles checks for bad
+  # lengths
+  lens <- lengths(x)
+  if (length(lens) == 0L) {
+    return(x)
+  }
+  m <- max(lens)
+  for (i in which(lens == 1L)) {
+    x[[i]] <- rep(x[[i]], length.out = m)
+  }
+  x
 }
